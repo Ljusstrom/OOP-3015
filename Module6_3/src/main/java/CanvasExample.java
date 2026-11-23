@@ -4,12 +4,14 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.TilePane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
 import javax.swing.*;
+import java.util.function.Consumer;
 
 enum Elements {
     CIRCLE, RECT, OVAL;
@@ -18,6 +20,7 @@ enum Elements {
 public class CanvasExample extends Application {
     private Color color;
     private Elements elements;
+    private Consumer<MouseEvent> elementDraw;
 
     @Override
     public void start(Stage stage) {
@@ -26,9 +29,9 @@ public class CanvasExample extends Application {
         Canvas canvas = new Canvas(200, 200);
         elements = Elements.CIRCLE;
         color = Color.RED;
-
-
         GraphicsContext gc = canvas.getGraphicsContext2D();
+        elementDraw = (mEvt) -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 20); // initial drawing
+
         gc.setFill(color);
         gc.fillOval(10, 10, 30, 30);
 
@@ -54,13 +57,7 @@ public class CanvasExample extends Application {
         });
 
         canvas.setOnMouseClicked(event -> {
-            if (elements == Elements.CIRCLE) {
-                gc.fillOval(event.getX(), event.getY(), 20, 20);
-            } else if (elements == Elements.RECT) {
-                gc.fillRoundRect(event.getX(), event.getY(), 20, 20, 2, 2);
-            } else if (elements == Elements.OVAL) {
-                gc.fillRoundRect(event.getX(), event.getY(), 20, 10, 2, 2);
-            }
+            elementDraw.accept(event);
         });
 
         button1.setOnAction(event -> {
@@ -77,17 +74,24 @@ public class CanvasExample extends Application {
         });
 
         button2.setOnAction(event -> {
-            if (elements == Elements.CIRCLE) {
-                elements = Elements.RECT;
-            } else if (elements == Elements.RECT) {
-                elements = Elements.OVAL;
-            } else if (elements == Elements.OVAL) {
-                elements = Elements.CIRCLE;
+            switch (elements) {
+                case CIRCLE: elements = Elements.RECT; break;
+                case RECT:   elements = Elements.OVAL; break;
+                case OVAL:   elements = Elements.CIRCLE; break;
             }
+            chooseDrawNode(gc, color); // Update the drawing function according to elements above
         });
 
         Scene scene = new Scene(layout);
         stage.setScene(scene);
         stage.show();
+    }
+
+    public void chooseDrawNode(GraphicsContext gc, Color color) {
+        switch (elements) {
+            case CIRCLE: elementDraw = (mEvt) -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 20); break;
+            case RECT:   elementDraw = (mEvt) -> gc.fillRoundRect(mEvt.getX(), mEvt.getY(), 20, 20, 2, 2); break;
+            case OVAL:   elementDraw = (mEvt) -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 10); break;
+        }
     }
 }
