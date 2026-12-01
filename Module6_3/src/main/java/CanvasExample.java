@@ -17,7 +17,7 @@ import java.util.Deque;
 import java.util.function.Consumer;
 
 public class CanvasExample extends Application {
-    private Color color;
+    private Color color = Color.RED;
     private Consumer<MouseEvent> elementDraw;
 
     @Override
@@ -25,7 +25,6 @@ public class CanvasExample extends Application {
         Button button1 = new Button("Color");    // Dark green -> dark blue -> dark red
         Button button2 = new Button("Element");  // Circle -> Rectangle -> Oval
         Canvas canvas = new Canvas(200, 200);
-        color = Color.RED;
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
         Deque<Consumer<MouseEvent>> drawers = createDrawers(gc); // Double-ended queue (take first, and place it last)
