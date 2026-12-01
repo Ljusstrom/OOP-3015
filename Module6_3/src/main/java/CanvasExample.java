@@ -30,7 +30,7 @@ public class CanvasExample extends Application {
         elements = Elements.CIRCLE;
         color = Color.RED;
         GraphicsContext gc = canvas.getGraphicsContext2D();
-        elementDraw = (mEvt) -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 20); // initial drawing
+        elementDraw = mEvt -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 20); // initial drawing
 
         gc.setFill(color);
         gc.fillOval(10, 10, 30, 30);
@@ -56,9 +56,7 @@ public class CanvasExample extends Application {
             System.out.println("Mouse moved to (" + x + ", " + y + ")");
         });
 
-        canvas.setOnMouseClicked(event -> {
-            elementDraw.accept(event);
-        });
+        canvas.setOnMouseClicked(event -> elementDraw.accept(event));
 
         button1.setOnAction(event -> {
             if (color.equals(Color.DARKGREEN)) {
@@ -89,9 +87,9 @@ public class CanvasExample extends Application {
 
     public void chooseDrawNode(GraphicsContext gc, Color color) {
         switch (elements) {
-            case CIRCLE: elementDraw = (mEvt) -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 20); break;
-            case RECT:   elementDraw = (mEvt) -> gc.fillRoundRect(mEvt.getX(), mEvt.getY(), 20, 20, 2, 2); break;
-            case OVAL:   elementDraw = (mEvt) -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 10); break;
+            case CIRCLE: elementDraw = mEvt -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 20); break;
+            case RECT:   elementDraw = mEvt -> gc.fillRoundRect(mEvt.getX(), mEvt.getY(), 20, 20, 2, 2); break;
+            case OVAL:   elementDraw = mEvt -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 10); break;
         }
     }
 }
