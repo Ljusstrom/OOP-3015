@@ -11,15 +11,13 @@ import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
 import javax.swing.*;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
 import java.util.function.Consumer;
-
-enum Elements {
-    CIRCLE, RECT, OVAL;
-}
 
 public class CanvasExample extends Application {
     private Color color;
-    private Elements elements;
     private Consumer<MouseEvent> elementDraw;
 
     @Override
@@ -27,10 +25,11 @@ public class CanvasExample extends Application {
         Button button1 = new Button("Color");    // Dark green -> dark blue -> dark red
         Button button2 = new Button("Element");  // Circle -> Rectangle -> Oval
         Canvas canvas = new Canvas(200, 200);
-        elements = Elements.CIRCLE;
         color = Color.RED;
         GraphicsContext gc = canvas.getGraphicsContext2D();
-        elementDraw = mEvt -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 20); // initial drawing
+
+        Deque<Consumer<MouseEvent>> drawers = createDrawers(gc); // Double-ended queue (take first, and place it last)
+        elementDraw = drawers.getFirst(); // Pick the first drawing method (circle)
 
         gc.setFill(color);
         gc.fillOval(10, 10, 30, 30);
@@ -72,12 +71,8 @@ public class CanvasExample extends Application {
         });
 
         button2.setOnAction(event -> {
-            switch (elements) {
-                case CIRCLE: elements = Elements.RECT; break;
-                case RECT:   elements = Elements.OVAL; break;
-                case OVAL:   elements = Elements.CIRCLE; break;
-            }
-            chooseDrawNode(gc, color); // Update the drawing function according to elements above
+            drawers.addLast(drawers.removeFirst());
+            elementDraw = drawers.getFirst();
         });
 
         Scene scene = new Scene(layout);
@@ -85,11 +80,17 @@ public class CanvasExample extends Application {
         stage.show();
     }
 
-    public void chooseDrawNode(GraphicsContext gc, Color color) {
-        switch (elements) {
-            case CIRCLE: elementDraw = mEvt -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 20); break;
-            case RECT:   elementDraw = mEvt -> gc.fillRoundRect(mEvt.getX(), mEvt.getY(), 20, 20, 2, 2); break;
-            case OVAL:   elementDraw = mEvt -> gc.fillOval(mEvt.getX(), mEvt.getY(), 20, 10); break;
-        }
+    /** Method for creating the drawing methods. it's easy to add a new one to the circulation.
+     *
+     * @param gc GraphicsContext to draw on.
+     * @return
+     */
+    private static Deque<Consumer<MouseEvent>> createDrawers(GraphicsContext gc) {
+        return new ArrayDeque<>(Arrays.asList(
+                e -> gc.fillOval(e.getX(), e.getY(), 20, 20),
+                e -> gc.fillRoundRect(e.getX(), e.getY(), 20, 20, 2, 2),
+                e -> gc.fillOval(e.getX(), e.getY(), 30, 15),
+                e -> gc.fillText("1", e.getX(), e.getY())
+        ));
     }
 }
